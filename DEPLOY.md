@@ -185,3 +185,32 @@ journalctl --user -u mediasaver-bot -f         # логи
   примонтировать томами (как `./storage`), иначе они останутся внутри
   контейнера и пропадут при пересборке; пути в `ARCHIVE_CHATS` — внутренние
   пути контейнера.
+
+## Боевое развёртывание на VPS (SOPS + age)
+
+На этом сервере бот изолирован от пользователя `agent` и работает через `systemd` + SOPS + age:
+
+| Что | Где находится |
+|---|---|
+| Системный юнит и пользователь | `save-media-tg-bot.service` (пользователь `save-media-tg-bot`) |
+| Боевая read-only копия кода | `/opt/save-media-tg-bot/` |
+| Зашифрованные секреты | `/etc/secrets/save-media-tg-bot.enc.env` (`root:save-media-tg-bot`, `0640`) |
+| Актуальная MTProto-сессия | `/var/lib/save-media-tg-bot/sessions/` (`0700`) |
+| Актуальное хранилище медиа | `/var/lib/save-media-tg-bot/storage/` (`0755`) |
+| Архивы групповых чатов | `/var/lib/save-media-tg-bot/archives/` (`0755`) |
+
+Старые копии `sessions/` и `storage/` из каталога разработки (`/home/agent/projects/save-media-tg-bot/`) удалены после миграции.
+
+Команды обслуживания (от `sysadmin`):
+
+```bash
+# Выкатить правки кода из песочницы в /opt/save-media-tg-bot/ (с показом diff)
+sudo secret-ctl deploy save-media-tg-bot
+
+# Изменить токен или настройки архива (hot-reload через CONFIG_FILE отключён)
+sudo secret-edit save-media-tg-bot
+
+# Посмотреть статус и логи
+sudo systemctl status save-media-tg-bot.service
+sudo journalctl -u save-media-tg-bot.service -n 50 --no-pager
+```

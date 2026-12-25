@@ -37,10 +37,11 @@
    ```
 
    Без Docker (разовый запуск или systemd-сервис) — см. [`DEPLOY.md`](DEPLOY.md).
-   В этом случае `.env` (со значениями для Docker, `STORAGE_DIR=/storage`)
-   держите отдельно от `.env.local` (для локального запуска, `STORAGE_DIR`
-   без начального слэша) — так контейнерный и локальный конфиг не мешают
-   друг другу.
+   В боевом развёртывании на VPS бот работает через `systemd` + SOPS + age
+   (`save-media-tg-bot.service`, код в `/opt/save-media-tg-bot/`, данные в
+   `/var/lib/save-media-tg-bot/{sessions,storage,archives}/`, секреты в
+   `/etc/secrets/save-media-tg-bot.enc.env`). Подробности и команды
+   обслуживания — в [`DEPLOY.md`](DEPLOY.md#боевое-развёртывание-на-vps-sops--age).
 
 6. Откройте чат с ботом в Telegram и нажмите Start — бот пришлёт приветствие
    с краткой инструкцией и кнопкой "❓ Справка". Эту же справку можно вызвать
